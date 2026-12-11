@@ -77,6 +77,8 @@
     <string name="main_enable_icon_optimize">启用通知图标优化</string>
     <string name="main_placeholder_icon">启用占位符图标</string>
     <string name="main_placeholder_icon_desc">此选项默认关闭，当发现未收录的彩色通知图标时，状态栏中显示的通知图标将会使用预置的占位符图标进行修补，通知栏中显示的通知图标保持原始图标不变。</string>
+    <string name="main_force_monochrome_icon">强制规范未收录的彩色图标</string>
+    <string name="main_force_monochrome_icon_desc">此选项默认关闭，开启后未收录的彩色通知图标会优先使用应用主题图标中的单色图层，没有时从应用的桌面图标中提取黑白图形，仍无法提取时使用预置的占位符图标，状态栏与通知栏同时生效，并跟随系统深浅色着色。开启后会替代上方的占位符图标选项。</string>
     <string name="main_enable_aod_notify_icon">替换 AOD 通知图标</string>
     <string name="main_aod_notify_icon_desc">此选项默认开启，开启后将在可用的系统版本中替换息屏 (AOD) 通知图标，在不支持的系统版本中将无作用。</string>
     <string name="main_remind_new_app">提醒未收录的应用</string>

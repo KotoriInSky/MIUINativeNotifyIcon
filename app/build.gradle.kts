@@ -91,7 +91,8 @@ dependencies {
     implementation(libs.anip.sdk)
     implementation(libs.project.promote)
     implementation(libs.libsu)
-    implementation(libs.drawabletoolbox)
+    // 只引用了 @RequiresApi 注解，旧版 support 库会和 androidx.core 产生重复类
+    implementation(libs.drawabletoolbox) { exclude(group = "com.android.support") }
     implementation(libs.okhttp)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)

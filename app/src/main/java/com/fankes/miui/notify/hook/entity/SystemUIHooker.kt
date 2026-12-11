@@ -85,6 +85,7 @@ import com.fankes.miui.notify.utils.tool.ActivationPromptTool
 import com.fankes.miui.notify.utils.tool.ContrastBitmapTool
 import com.fankes.miui.notify.utils.tool.IconAdaptationTool
 import com.fankes.miui.notify.utils.tool.IconRuleManagerTool
+import com.fankes.miui.notify.utils.tool.MonochromeIconTool
 import com.fankes.miui.notify.utils.tool.SystemUITool
 import com.fankes.miui.notify.wrapper.BuildConfigWrapper
 import com.highcapable.anip.sdk.Anip
@@ -909,8 +910,16 @@ object SystemUIHooker : YukiBaseHooker() {
                     )
                 return@run
             }
-            if (isGrayscaleIcon.not() && ConfigData.isEnableNotifyIconFixPlaceholder)
-                customPair = Triple(module.resources.getDrawableCompat(R.drawable.ic_message), 0, true)
+            if (isGrayscaleIcon.not()) when {
+                // 强制规范：优先使用应用主题图标的单色图层，其次从桌面图标提取黑白图形，都不可用时使用占位符图标；
+                // 不标记为占位符，通知栏同样按单色图标绘制
+                ConfigData.isEnableNotifyIconForceMonochrome -> customPair = Triple(
+                    MonochromeIconTool.bitmapOf(context, packageName)?.toDrawable(context.resources)
+                        ?: module.resources.getDrawableCompat(R.drawable.ic_message), 0, false
+                )
+                ConfigData.isEnableNotifyIconFixPlaceholder ->
+                    customPair = Triple(module.resources.getDrawableCompat(R.drawable.ic_message), 0, true)
+            }
         }
         return customPair ?: Triple(null, 0, false)
     }
@@ -1943,10 +1952,14 @@ object SystemUIHooker : YukiBaseHooker() {
     private fun bindNativeConversationIcon(iconView: ImageView, badgeBackground: ImageView, nf: StatusBarNotification) {
         val context = iconView.context
         val smallIcon = nf.notification.smallIcon.loadDrawable(context) ?: return
-        if (isGrayscaleIcon(context, smallIcon).not()) return
+        val isGrayscale = isGrayscaleIcon(context, smallIcon)
+        // 彩色原图默认由模板提供，开启强制规范时改用规则或单色图标
+        if (isGrayscale.not() && ConfigData.isEnableNotifyIconForceMonochrome.not()) return
         val packageName = nf.notification.extras.getString("app_package")?.takeIf { it.isNotBlank() } ?: nf.notificationPackageName
-        val rule = resolveRuleIcon(context, true, packageName)
+        val rule = resolveRuleIcon(context, isGrayscale, packageName)
         val customIcon = rule.first.takeIf { rule.third.not() }
+        // 规则被单独关闭时没有可用的单色前景，保持原样
+        if (isGrayscale.not() && customIcon == null) return
         val ruleColor = rule.second.takeIf { ConfigData.isEnableNotifyIconForceSystemColor.not() } ?: 0
         val notificationColor = nf.notification.color.takeIf { ConfigData.isEnableNotifyIconForceSystemColor.not() } ?: 0
         val backgroundColor = when {
@@ -2125,6 +2138,8 @@ object SystemUIHooker : YukiBaseHooker() {
                 addAction(Intent.ACTION_PACKAGE_REMOVED)
             }) { context, intent ->
                 intent.data?.schemeSpecificPart?.also { packageName ->
+                    // 应用更新或卸载后图标可能变化，重新生成单色图标
+                    MonochromeIconTool.invalidate(packageName)
                     if (intent.action.equals(Intent.ACTION_PACKAGE_REPLACED)) ActivationPromptTool.prompt(
                         context, packageName,
                         isReloaded = moduleLastUpdateTime != null && context.appLastUpdateTimeOf(packageName) == moduleLastUpdateTime,
@@ -2379,6 +2394,7 @@ object SystemUIHooker : YukiBaseHooker() {
         // 获取可读写状态
         return preferences.isAvailable.also {
             isUsingCachingMethod = true
+            MonochromeIconTool.clear()
             if (isRefreshCacheOnly) return@also
             refreshStatusBarIcons()
             refreshNotificationIcons()

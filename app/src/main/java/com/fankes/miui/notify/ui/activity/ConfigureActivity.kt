@@ -648,6 +648,9 @@ class ConfigureActivity : BaseActivity<ActivityConfigBinding>() {
                     } else applyChangesAndRefresh()
                 }
             }
+            dialogBinding.notifyIconForceMonochromeSwitch.bind(ConfigData.ENABLE_NOTIFY_ICON_FORCE_MONOCHROME) {
+                onChanged { SystemUITool.refreshSystemUI(context = this@ConfigureActivity) }
+            }
             dialogBinding.notifyIconFixNotifySwitch.bind(ConfigData.ENABLE_NOTIFY_ICON_FIX_NOTIFY)
             dialogBinding.notifyIconAutoSyncText.text = ConfigData.notifyIconFixAutoTime
             dialogBinding.notifyIconAutoSyncSwitch.bind(ConfigData.ENABLE_NOTIFY_ICON_FIX_AUTO) {

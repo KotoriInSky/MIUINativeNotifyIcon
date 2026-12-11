@@ -95,6 +95,9 @@ object ConfigData {
     /** 使用占位符修补未收录的通知图标 */
     val ENABLE_NOTIFY_ICON_FIX_PLACEHOLDER = PreferenceData("_notify_icon_fix_placeholder", false)
 
+    /** 强制规范未收录的彩色通知图标 */
+    val ENABLE_NOTIFY_ICON_FORCE_MONOCHROME = PreferenceData("_notify_icon_force_monochrome", false)
+
     /** 提醒通知图标优化名单未收录的新安装应用 */
     val ENABLE_NOTIFY_ICON_FIX_NOTIFY = PreferenceData("_notify_icon_fix_notify", true)
 
@@ -415,6 +418,18 @@ object ConfigData {
         get() = getBoolean(ENABLE_NOTIFY_ICON_FIX_PLACEHOLDER)
         set(value) {
             putBoolean(ENABLE_NOTIFY_ICON_FIX_PLACEHOLDER, value)
+        }
+
+    /**
+     * 是否强制规范未收录的彩色通知图标
+     *
+     * 优先使用应用主题图标的单色图层，其次从桌面图标提取黑白图形，都不可用时使用占位符图标，状态栏与通知栏同时生效
+     * @return [Boolean]
+     */
+    var isEnableNotifyIconForceMonochrome
+        get() = getBoolean(ENABLE_NOTIFY_ICON_FORCE_MONOCHROME)
+        set(value) {
+            putBoolean(ENABLE_NOTIFY_ICON_FORCE_MONOCHROME, value)
         }
 
     /**
